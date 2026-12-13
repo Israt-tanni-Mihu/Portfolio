@@ -6,3 +6,5 @@
 
 /* Hidden spam honeypot field */
 .honeypot{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;}
+.form-status.success { color: #157347; font-weight: 600; }
+.form-status.error { color: #b3261e; font-weight: 600; }
