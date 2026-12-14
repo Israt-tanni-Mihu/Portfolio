@@ -13,7 +13,7 @@ if (menuBtn && navLinks) {
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
-// Contact form: validation, then opens the visitor's email app with the message filled in.
+// Contact form: validation, then opens Gmail with the message filled in.
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
   contactForm.addEventListener('submit', (event) => {
@@ -40,13 +40,13 @@ if (contactForm) {
       lines.push(key.charAt(0).toUpperCase() + key.slice(1) + ': ' + data[key]);
     }
 
-    const mailto = 'mailto:tanni23105101041@diu.edu.bd'
-      + '?subject=' + encodeURIComponent(subject)
+    const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=tanni23105101041@diu.edu.bd'
+      + '&su=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(lines.join('\n\n'));
 
-    window.location.href = mailto;
+    window.open(gmailUrl, '_blank', 'noopener');
 
-    status.textContent = 'Your email app is opening. Please press Send there to deliver your message.';
+    status.textContent = 'Gmail is opening in a new tab. Please press Send there to deliver your message.';
     status.className = 'form-status success';
   });
 }
