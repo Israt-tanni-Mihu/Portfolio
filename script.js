@@ -13,13 +13,12 @@ if (menuBtn && navLinks) {
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
-// Contact form: validation + email delivery through FormSubmit AJAX.
+// Contact form: validation, then opens the visitor's email app with the message filled in.
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
-  contactForm.addEventListener('submit', async (event) => {
+  contactForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const status = document.getElementById('formStatus');
-    const submitBtn = document.getElementById('submitBtn');
 
     if (!contactForm.checkValidity()) {
       contactForm.reportValidity();
@@ -29,39 +28,25 @@ if (contactForm) {
     }
 
     // Honeypot check for simple bot submissions.
-    if (contactForm.elements['_honey'].value) return;
+    if (contactForm.elements['_honey'] && contactForm.elements['_honey'].value) return;
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
-    status.textContent = 'Sending your message...';
-    status.className = 'form-status';
+    // Collect the form fields.
+    const data = Object.fromEntries(new FormData(contactForm).entries());
+    const subject = data.subject || ('Portfolio message from ' + (data.name || 'a visitor'));
 
-    // Convert form fields to JSON for FormSubmit's AJAX endpoint.
-    const formData = new FormData(contactForm);
-    const payload = Object.fromEntries(formData.entries());
-    delete payload['_honey'];
-
-    try {
-      const response = await fetch('https://formsubmit.co/ajax/tanni23105101041@diu.edu.bd', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json();
-
-      if (response.ok && (result.success === true || result.success === 'true')) {
-        status.textContent = 'Your message was sent successfully! Thank you for contacting me.';
-        status.className = 'form-status success';
-        contactForm.reset();
-      } else {
-        throw new Error(result.message || 'The form service could not accept the message.');
-      }
-    } catch (error) {
-      status.textContent = error.message ? ('Message not sent: ' + error.message + ' If this is your first submission, check your inbox and Spam for FormSubmit activation. You can also email tanni23105101041@diu.edu.bd directly.') : 'Sorry, your message could not be sent right now. Please email me directly at tanni23105101041@diu.edu.bd.';
-      status.className = 'form-status error';
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Send Message';
+    const lines = [];
+    for (const key in data) {
+      if (key.startsWith('_') || key === 'subject') continue;
+      lines.push(key.charAt(0).toUpperCase() + key.slice(1) + ': ' + data[key]);
     }
+
+    const mailto = 'mailto:tanni23105101041@diu.edu.bd'
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(lines.join('\n\n'));
+
+    window.location.href = mailto;
+
+    status.textContent = 'Your email app is opening. Please press Send there to deliver your message.';
+    status.className = 'form-status success';
   });
 }
